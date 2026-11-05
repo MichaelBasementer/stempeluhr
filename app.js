@@ -38,10 +38,52 @@ function movedHint() {
 }
 
 // ---------- state ----------
-let state = load();
 // Older data and backups lack the newer fields, so every load goes through here.
 function normalize(s) {
   return { settings: { ...C.DEFAULTS, ...s.settings }, days: s.days, corrections: s.corrections || [], lastBackup: s.lastBackup || null };
+}
+// The gate for backup files from elsewhere (cleanImport): only values in the app's own formats get
+// in, so nothing imported can reach the page as markup or a spreadsheet as a formula. Not applied to
+// the app's own stored data, so an unexpected old format there is never silently dropped.
+const KEY_RE = /^\d{4}-\d{2}-\d{2}$/, TIME_RE = /^\d{2}:\d{2}$/;
+const num = (v, lo, hi) => { const n = Number(v); return v !== null && v !== "" && isFinite(n) && n >= lo && n <= hi ? n : undefined; };
+function cleanDay(d) {
+  if (!d || typeof d !== "object" || !Object.hasOwn(TYPES, d.type)) return null;
+  const o = { type: d.type };
+  if (d.type === "arbeit") {
+    if (!TIME_RE.test(d.start)) return null;
+    o.start = d.start;
+    o.end = TIME_RE.test(d.end) ? d.end : null;
+    const p = num(d.pause, 0, 1440);
+    if (p !== undefined) o.pause = p; else if (d.pause === null) o.pause = null;
+  } else if (d.type === "abbau") {
+    const h = num(d.hours, 0, 24);
+    if (h !== undefined) o.hours = h;
+  } else if (d.type === "urlaub" && d.status === "geplant") o.status = "geplant";
+  return o;
+}
+function cleanSettings(s) {
+  const D = C.DEFAULTS, o = { ...D };
+  if (!s || typeof s !== "object") return o;
+  for (const [k, lo, hi] of [["weeklyH", 0, 80], ["coveredPct", 0, 100], ["offDayH", 0, 24], ["vacationDays", 0, 100]]) {
+    const v = num(s[k], lo, hi);
+    if (v !== undefined) o[k] = v;
+  }
+  if (Object.hasOwn(C.LANDS, s.bundesland)) o.bundesland = s.bundesland;
+  o.vacationCarry = {};
+  for (const [y, v] of Object.entries(s.vacationCarry || {}))
+    if (/^\d{4}$/.test(y) && num(v, 0, 100) !== undefined) o.vacationCarry[y] = Number(v);
+  return o;
+}
+function cleanImport(s) {
+  const days = {};
+  for (const [k, d] of Object.entries(s.days || {}))
+    if (KEY_RE.test(k)) { const c = cleanDay(d); if (c) days[k] = c; }
+  const corrections = (Array.isArray(s.corrections) ? s.corrections : [])
+    .filter(c => c && typeof c === "object" && KEY_RE.test(c.date) && Number.isInteger(c.min) && Math.abs(c.min) <= 100000)
+    .map(c => ({ id: /^[a-z0-9]{1,20}$/.test(c.id) ? c.id : Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      date: c.date, min: c.min, note: typeof c.note === "string" ? c.note.slice(0, 60) : "" }));
+  return { settings: cleanSettings(s.settings), days, corrections, lastBackup: KEY_RE.test(s.lastBackup) ? s.lastBackup : null };
 }
 function load() {
   try {
@@ -50,6 +92,7 @@ function load() {
   } catch (e) { /* fall through to empty */ }
   return normalize({ days: {} });
 }
+let state = load();
 function save() {
   try { localStorage.setItem(STORE, JSON.stringify(state)); }
   catch (e) { toast("Speichern fehlgeschlagen: " + e.message); }
@@ -59,7 +102,7 @@ function save() {
 const pad = n => String(n).padStart(2, "0");
 const todayKey = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
 const nowHHMM = () => { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const dateDE = k => { const d = C.D(k); return `${pad(d.getUTCDate())}.${pad(d.getUTCMonth() + 1)}.${d.getUTCFullYear()}`; };
 
 // A day before today that was checked in but never checked out.
@@ -465,10 +508,12 @@ document.getElementById("restoreFile").onchange = async ev => {
   if (!f) return;
   try {
     const s = JSON.parse(await f.text());
-    if (!s || s.app !== "stempeluhr" || typeof s.days !== "object") throw new Error("Keine Stempeluhr-Backup-Datei.");
-    const n = Object.keys(s.days).length;
-    if (!confirm(`Backup mit ${n} Tagen laden? Die aktuellen Einträge werden ersetzt.`)) return;
-    state = normalize(s);
+    if (!s || s.app !== "stempeluhr" || !s.days || typeof s.days !== "object") throw new Error("Keine Stempeluhr-Backup-Datei.");
+    const sauber = cleanImport(s);
+    const n = Object.keys(sauber.days).length, weg = Object.keys(s.days).length - n;
+    const hinweis = weg > 0 ? `\n\n${weg} Einträge haben kein gültiges Format und werden übersprungen.` : "";
+    if (!confirm(`Backup mit ${n} Tagen laden? Die aktuellen Einträge werden ersetzt.${hinweis}`)) return;
+    state = sauber;
     save(); document.getElementById("sheetHost").innerHTML = ""; renderAll(); toast(`${n} Tage geladen`);
   } catch (e) { toast("Laden fehlgeschlagen: " + e.message); }
 };
