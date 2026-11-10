@@ -13,7 +13,7 @@
   const APPS = {
     stempeluhr: { name: "Stempeluhr", farbe: "#b3a8ff", url: "https://stempeluhr.kellerer-engineering.de/", online: true },
     baulexikon: { name: "Baulexikon", farbe: "#8fd3ff", url: "https://baulexikon.kellerer-engineering.de/", online: true },
-    asbestrechner: { name: "Asbestrechner", farbe: "#ffc24d", url: "https://asbestrechner.kellerer-engineering.de/", online: false },
+    asbestrechner: { name: "Asbestrechner", farbe: "#ffc24d", url: "https://asbestrechner.kellerer-engineering.de/", online: true },
     abfallcheck: { name: "AbfallCheck", farbe: "#7fdc9a", url: "https://abfallcheck.kellerer-engineering.de/", online: false }
   };
   function svg(id, groesse) {

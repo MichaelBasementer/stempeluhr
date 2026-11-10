@@ -1,6 +1,6 @@
 // UI + storage. All rules live in calc.js. Look and menu come from the KE App-Grundgerüst (kit/).
 const C = window.Calc;
-const VERSION = "2.0.0";
+const VERSION = "2.0.1";
 const STORE = "zeit.v1";
 const TYPES = { arbeit: "Arbeit", urlaub: "Urlaub", krank: "Krank", feiertag: "Feiertag", abbau: "Abbau" };
 const DOW = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
