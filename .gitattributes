@@ -1,0 +1,7 @@
+# Not part of the published app: git archive (deploy-static.ps1) leaves these out.
+/.gitattributes export-ignore
+/.gitignore export-ignore
+/test-calc.js export-ignore
+/tests.html export-ignore
+# Old fonts, unused since 2.0.0 (the app loads kit/fonts).
+/fonts export-ignore
