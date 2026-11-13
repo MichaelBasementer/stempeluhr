@@ -513,6 +513,7 @@ function renderEinst() {
     <button type="button" class="ke-knopf ke-knopf--zweit" id="csv">CSV exportieren</button>
     <div class="ke-knoepfe"><button type="button" class="ke-knopf ke-knopf--zweit" id="backup">Backup speichern</button><button type="button" class="ke-knopf ke-knopf--zweit" id="restore">Backup laden</button></div>
     <p class="ke-text ke-text--mut">Deine Daten liegen nur auf diesem Handy. Speichere ab und zu ein Backup, denn wenn der Browser seine Daten löscht, sind die Zeiten weg.</p>
+    <p class="ke-text ke-text--mut">Arbeitszeit, Pausen und Überstunden rechnet die App ohne Gewähr; sie ist keine Rechtsberatung. Maßgeblich sind dein Arbeitsvertrag, ein Tarifvertrag und das Gesetz.</p>
     <details class="su-datenschutz"><summary>Datenschutz</summary>
       <p>Deine Zeiten, Urlaubstage und Einstellungen werden nur in diesem Browser auf deinem Gerät gespeichert. Sie werden nicht übertragen. Es gibt kein Konto, keine Werbung und kein Tracking.</p>
       <p>${onOldHome
@@ -736,7 +737,7 @@ function renderAll() { renderHeute(); renderKalender(); renderUeber(); }
 document.querySelectorAll("[data-sym]").forEach(b => b.insertAdjacentHTML("afterbegin", KE.symbol(b.dataset.sym)));
 document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(b.dataset.go));
 document.getElementById("zurueck").onclick = () => { go(tabBefore); renderAll(); };
-KE.start({ app: "stempeluhr", version: VERSION, eigene: () => [{ label: "Einstellungen", onClick: () => go("einst") }] });
+KE.start({ app: "stempeluhr", version: VERSION, lizenzen: [{ name: "jsPDF", lizenz: "MIT", href: "lib/LICENSE-jspdf.txt" }], eigene: () => [{ label: "Einstellungen", onClick: () => go("einst") }] });
 
 // Refresh the live clock unless a sheet is open (it would wipe unsaved input).
 // Also skip while a time picker is open, or the re-render would drop the picked value.

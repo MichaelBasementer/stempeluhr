@@ -7,6 +7,9 @@
   const doc = document, html = doc.documentElement;
   const IMPRESSUM = "https://kellerer-engineering.de/impressum.html";
   const DATENSCHUTZ = "https://kellerer-engineering.de/datenschutz.html";
+  const NUTZUNG = "https://kellerer-engineering.de/nutzungsbedingungen.html#apps";
+  // Third-party parts every kit app ships; apps add their own via KE.start({ lizenzen: [{ name, lizenz, href }] }).
+  const KIT_LIZENZEN = [{ name: "IBM Plex Sans und Mono", lizenz: "SIL OFL 1.1", href: "kit/fonts/OFL-IBM-Plex.txt" }];
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const speicher = {
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
@@ -148,6 +151,8 @@
       <div class="ke-zeilen">
         <a class="ke-z ke-z--tipp" href="${IMPRESSUM}" target="_blank" rel="noopener"><span>Impressum</span><span class="ke-z__w"><b></b></span></a>
         <a class="ke-z ke-z--tipp" href="${DATENSCHUTZ}" target="_blank" rel="noopener"><span>Datenschutz</span><span class="ke-z__w"><b></b></span></a>
+        <a class="ke-z ke-z--tipp" href="${NUTZUNG}" target="_blank" rel="noopener"><span>Nutzungsbedingungen</span><span class="ke-z__w"><b></b></span></a>
+        <button type="button" class="ke-z ke-z--tipp" data-lizenzen><span>Lizenzen</span><span class="ke-z__w"><b></b></span></button>
       </div>
       <button type="button" class="ke-knopf ke-knopf--zweit" data-zu>Schließen</button>`, { label: "Menü" });
     el.querySelectorAll("[data-modus]").forEach(b => b.onclick = () => {
@@ -159,6 +164,18 @@
       });
     });
     el.querySelectorAll("[data-eigen]").forEach(b => b.onclick = () => { zu(); const f = eigene[+b.dataset.eigen].onClick; if (f) f(); });
+    el.querySelector("[data-lizenzen]").onclick = () => { zu(); lizenzen(); };
+    el.querySelector("[data-zu]").onclick = zu;
+  }
+
+  // ---------- Licences: third-party parts with their licence texts (shipped with the app) ----------
+  function lizenzen() {
+    const liste = KIT_LIZENZEN.concat(cfg.lizenzen || []);
+    const { el, zu } = blatt(`
+      <div class="ke-blatt__kz"><h2>Lizenzen</h2><span>Bestandteile Dritter</span></div>
+      <div class="ke-zeilen">${liste.map(l =>
+        `<a class="ke-z ke-z--tipp" href="${esc(l.href)}" target="_blank" rel="noopener"><span>${esc(l.name)}</span><span class="ke-z__w"><b>${esc(l.lizenz)}</b></span></a>`).join("")}</div>
+      <button type="button" class="ke-knopf ke-knopf--zweit" data-zu>Schließen</button>`, { label: "Lizenzen" });
     el.querySelector("[data-zu]").onclick = zu;
   }
 

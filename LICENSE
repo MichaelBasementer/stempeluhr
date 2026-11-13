@@ -1,0 +1,15 @@
+Copyright (c) 2026 Michael Kellerer, Kellerer Engineering. Alle Rechte vorbehalten.
+
+Der Quellcode von KE Stempeluhr ist nur zur Einsicht öffentlich. Ohne schriftliche Erlaubnis dürfen Sie ihn
+weder kopieren noch verändern, weitergeben oder in eigene Produkte übernehmen. Die Rechte, die die
+Nutzungsbedingungen von GitHub einräumen (Ansehen und Forken auf GitHub), bleiben unberührt.
+
+Für die Nutzung der App gelten die Nutzungsbedingungen:
+https://kellerer-engineering.de/nutzungsbedingungen.html#apps
+
+Bestandteile Dritter stehen unter ihren eigenen Lizenzen:
+- IBM Plex Sans und Mono: SIL Open Font License 1.1, siehe kit/fonts/OFL-IBM-Plex.txt
+- jsPDF: MIT-Lizenz, siehe lib/LICENSE-jspdf.txt
+
+All rights reserved. The source code is public for viewing only; no licence to copy, modify or
+redistribute it is granted. Third-party components are licensed under their own terms listed above.

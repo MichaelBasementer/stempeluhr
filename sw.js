@@ -1,10 +1,10 @@
 // Offline cache. Bump VERSION whenever app files change so phones pick up the update.
-const VERSION = "stempeluhr-v19";
+const VERSION = "stempeluhr-v20";
 const KIT = ["kit/ke-app.css", "kit/ke-app.js", "kit/ke-icons.js",
   "kit/fonts/ibm-plex-sans-latin-300-normal.woff2", "kit/fonts/ibm-plex-sans-latin-400-normal.woff2", "kit/fonts/ibm-plex-sans-latin-500-normal.woff2",
-  "kit/fonts/ibm-plex-mono-latin-400-normal.woff2", "kit/fonts/ibm-plex-mono-latin-500-normal.woff2"];
+  "kit/fonts/ibm-plex-mono-latin-400-normal.woff2", "kit/fonts/ibm-plex-mono-latin-500-normal.woff2", "kit/fonts/OFL-IBM-Plex.txt"];
 const FILES = ["./", "index.html", "style.css", "calc.js", "app.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png",
-  "lib/jspdf.umd.min.js", ...KIT];
+  "lib/jspdf.umd.min.js", "lib/LICENSE-jspdf.txt", ...KIT];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting()));
