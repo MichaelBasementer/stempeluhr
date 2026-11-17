@@ -8,7 +8,8 @@
     baulexikon: a => `<g fill="none"><path d="M25 30H71" stroke="${HELL}" stroke-width="6"/><path d="M25 42H71" stroke="${HELL}" stroke-width="2.7" opacity=".7"/><path d="M25 53H71" stroke="${a}" stroke-width="8.1"/><path d="M25 66H71" stroke="${HELL}" stroke-width="6"/></g>`,
     asbestrechner: a => `<g fill="none"><circle cx="44" cy="44" r="18" stroke="${HELL}" stroke-width="6"/><path d="M57 57L71 71" stroke="${HELL}" stroke-width="7.8" stroke-linecap="square"/><path d="M34 52L54 36M36 44L50 38M38 54L52 46" stroke="${a}" stroke-width="2.6"/></g>`,
     abfallcheck: a => `<g fill="none"><path d="M21 40H75L67 68H29Z" stroke="${HELL}" stroke-width="6"/><path d="M17 40H21M75 40H79" stroke="${HELL}" stroke-width="6"/><path d="M38 53L45 60L58 47" stroke="${a}" stroke-width="6" stroke-linecap="square"/></g>`,
-    raumbuch: a => `<g fill="none"><path d="M30 30V64M40 30V64M50 30V64M60 30V64" stroke="${HELL}" stroke-width="6"/><path d="M22 58L68 36" stroke="${a}" stroke-width="6" stroke-linecap="square"/></g>`
+    raumbuch: a => `<g fill="none"><path d="M30 30V64M40 30V64M50 30V64M60 30V64" stroke="${HELL}" stroke-width="6"/><path d="M22 58L68 36" stroke="${a}" stroke-width="6" stroke-linecap="square"/></g>`,
+    probenbudget: a => `<g fill="none"><path d="M30 22H66V70L60 65L54 70L48 65L42 70L36 65L30 70Z" stroke="${HELL}" stroke-width="5.5" stroke-linejoin="miter"/><path d="M38 33H58M38 42H52" stroke="${HELL}" stroke-width="4"/><path d="M38 54H58" stroke="${a}" stroke-width="7"/></g>`
   };
   // online: shown under "Alle KE-Apps" only once the subdomain is live.
   const APPS = {
@@ -16,7 +17,8 @@
     baulexikon: { name: "Baulexikon", farbe: "#8fd3ff", url: "https://baulexikon.kellerer-engineering.de/", online: true },
     asbestrechner: { name: "Asbestrechner", farbe: "#ffc24d", url: "https://asbestrechner.kellerer-engineering.de/", online: true },
     abfallcheck: { name: "AbfallCheck", farbe: "#7fdc9a", url: "https://abfallcheck.kellerer-engineering.de/", online: false },
-    raumbuch: { name: "Raumbuch", farbe: "#67d4e8", url: "https://raumbuch.kellerer-engineering.de/", online: false }
+    raumbuch: { name: "Raumbuch", farbe: "#67d4e8", url: "https://raumbuch.kellerer-engineering.de/", online: true },
+    probenbudget: { name: "Probenbudget", farbe: "#ff8f70", url: "https://probenbudget.kellerer-engineering.de/", online: false }
   };
   function svg(id, groesse) {
     const a = APPS[id].farbe, g = groesse ? ` width="${groesse}" height="${groesse}"` : "";

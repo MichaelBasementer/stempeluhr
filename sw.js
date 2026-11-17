@@ -1,5 +1,5 @@
 // Offline cache. Bump VERSION whenever app files change so phones pick up the update.
-const VERSION = "stempeluhr-v20";
+const VERSION = "stempeluhr-v21";
 const KIT = ["kit/ke-app.css", "kit/ke-app.js", "kit/ke-icons.js",
   "kit/fonts/ibm-plex-sans-latin-300-normal.woff2", "kit/fonts/ibm-plex-sans-latin-400-normal.woff2", "kit/fonts/ibm-plex-sans-latin-500-normal.woff2",
   "kit/fonts/ibm-plex-mono-latin-400-normal.woff2", "kit/fonts/ibm-plex-mono-latin-500-normal.woff2", "kit/fonts/OFL-IBM-Plex.txt"];

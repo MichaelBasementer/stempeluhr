@@ -8,6 +8,9 @@
   const IMPRESSUM = "https://kellerer-engineering.de/impressum.html";
   const DATENSCHUTZ = "https://kellerer-engineering.de/datenschutz.html";
   const NUTZUNG = "https://kellerer-engineering.de/nutzungsbedingungen.html#apps";
+  // Feedback link in every KE app (user 2026-11-18); the address is shown in the row, so it can be read or copied
+  // when no mail program opens.
+  const KONTAKT = "kontakt@kellerer-engineering.de";
   // Third-party parts every kit app ships; apps add their own via KE.start({ lizenzen: [{ name, lizenz, href }] }).
   const KIT_LIZENZEN = [{ name: "IBM Plex Sans und Mono", lizenz: "SIL OFL 1.1", href: "kit/fonts/OFL-IBM-Plex.txt" }];
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -132,6 +135,10 @@
 
   // ---------- Menu: app's own rows, then light/dark, all KE apps, version, legal ----------
   let cfg = { app: "", version: "", eigene: () => [] };
+  function rueckmeldungLink() {
+    const name = cfg.name || (window.KE_ICONS && window.KE_ICONS.APPS[cfg.app] && window.KE_ICONS.APPS[cfg.app].name) || "App";
+    return `mailto:${KONTAKT}?subject=${encodeURIComponent(`Rückmeldung KE ${name}${cfg.version ? " " + cfg.version : ""}`)}`;
+  }
   function menue() {
     const eigene = (cfg.eigene && cfg.eigene()) || [];
     const m = darstellung.get();
@@ -152,6 +159,7 @@
         <a class="ke-z ke-z--tipp" href="${IMPRESSUM}" target="_blank" rel="noopener"><span>Impressum</span><span class="ke-z__w"><b></b></span></a>
         <a class="ke-z ke-z--tipp" href="${DATENSCHUTZ}" target="_blank" rel="noopener"><span>Datenschutz</span><span class="ke-z__w"><b></b></span></a>
         <a class="ke-z ke-z--tipp" href="${NUTZUNG}" target="_blank" rel="noopener"><span>Nutzungsbedingungen</span><span class="ke-z__w"><b></b></span></a>
+        <a class="ke-z ke-z--tipp" href="${rueckmeldungLink()}"><span>Rückmeldung</span><span class="ke-z__w"><b>${esc(KONTAKT)}</b></span></a>
         <button type="button" class="ke-z ke-z--tipp" data-lizenzen><span>Lizenzen</span><span class="ke-z__w"><b></b></span></button>
       </div>
       <button type="button" class="ke-knopf ke-knopf--zweit" data-zu>Schließen</button>`, { label: "Menü" });
