@@ -136,11 +136,16 @@ select.ke-feld{width:auto;text-align:left}
 .ke-umsch button{background:none;border:0;padding:4px 0 10px;font-size:14.5px;color:var(--ke-mut);position:relative;cursor:pointer}
 .ke-umsch [aria-pressed="true"]{color:var(--ke-ink)}
 .ke-umsch [aria-pressed="true"]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--ke-ink)}
-/* UI size in the menu (kit 1.6.0): label above a text toggle 80–130 % */
-.ke-groesse{display:grid;gap:8px;padding:14px 0 6px}
-.ke-groesse__t{font-size:14px;color:var(--ke-ink)}
-.ke-groesse .ke-umsch{gap:18px;flex-wrap:wrap}
-.ke-groesse .ke-umsch button{min-height:40px;font-variant-numeric:tabular-nums}
+/* Menu footer (kit 1.7.0): small grey KE logo as link to the website, legal pages as small links, version */
+.ke-fuss{display:flex;align-items:flex-start;gap:12px;padding:14px 0 6px;color:var(--ke-mut);font-size:12.5px;line-height:1.7}
+.ke-fuss__logo{flex:none;display:block;width:28px;height:28px;color:var(--ke-mut);opacity:.75}
+.ke-fuss__logo:hover,.ke-fuss__logo:focus-visible{opacity:1;color:var(--ke-ink)}
+.ke-fuss__logo .ke-logo{width:28px;height:28px}
+.ke-fuss__logo .ke-logo .k path,.ke-fuss__logo .ke-logo .e path{stroke:currentColor}
+.ke-fuss p{margin:0}
+.ke-fuss a,.ke-fuss button{color:inherit;text-decoration:none;background:none;border:0;padding:0;font:inherit;cursor:pointer}
+.ke-fuss p a:hover,.ke-fuss p button:hover{color:var(--ke-ink);text-decoration:underline}
+.ke-fuss span{display:block}
 
 /* ---------- Results and large numbers ---------- */
 .ke-erg{display:grid;gap:2px}

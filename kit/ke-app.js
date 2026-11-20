@@ -155,44 +155,53 @@
     const name = cfg.name || (window.KE_ICONS && window.KE_ICONS.APPS[cfg.app] && window.KE_ICONS.APPS[cfg.app].name) || "App";
     return `mailto:${KONTAKT}?subject=${encodeURIComponent(`Rückmeldung KE ${name}${cfg.version ? " " + cfg.version : ""}`)}`;
   }
+  const WEBSITE = "https://kellerer-engineering.de/";
+  const MODI = [["system", "Wie das Handy"], ["hell", "Hell"], ["dunkel", "Dunkel"]];
+
+  // Small choice sheet over the menu (appearance, UI size): rows with a square tick; tap = choose and close.
+  function auswahl(titel, optionen, aktuell, waehlen) {
+    const { el, zu } = blatt(`
+      <div class="ke-blatt__kz"><h2>${esc(titel)}</h2></div>
+      <div class="ke-zeilen" role="radiogroup" aria-label="${esc(titel)}">${optionen.map(([k, l]) =>
+        `<button type="button" class="ke-z ke-z--klein" role="radio" aria-checked="${k === aktuell}" data-wahl="${esc(k)}"><span>${esc(l)}</span><span class="ke-box${k === aktuell ? " ke-box--an" : ""}"></span></button>`).join("")}</div>
+      <button type="button" class="ke-knopf ke-knopf--zweit" data-zu>Zurück</button>`, { label: titel });
+    el.querySelectorAll("[data-wahl]").forEach(b => b.onclick = () => { waehlen(b.dataset.wahl); zu(); });
+    el.querySelector("[data-zu]").onclick = zu;
+  }
+
+  // Menu (kit 1.7.0, user 2026-11-21 "too many entries"): the app's own rows, appearance and UI size as one row each
+  // with their value, all KE apps, feedback; at the bottom the small KE logo as a subtle link to kellerer-engineering.de
+  // (user 2026-11-21) and the legal pages and licences as small links.
   function menue() {
     const eigene = (cfg.eigene && cfg.eigene()) || [];
-    const m = darstellung.get();
-    const wahl = [["system", "Wie das Handy"], ["hell", "Hell"], ["dunkel", "Dunkel"]];
     const icons = window.KE_ICONS;
     const apps = icons ? Object.entries(icons.APPS).filter(([id, a]) => a.online || id === cfg.app) : [];
+    const modusText = () => MODI.find(([k]) => k === darstellung.get())[1];
     const zeile = (e, i) => e.href
       ? `<a class="ke-z ke-z--tipp" href="${esc(e.href)}"${e.extern ? ' target="_blank" rel="noopener"' : ""}><span>${esc(e.label)}</span><span class="ke-z__w"><b>${esc(e.wert || "")}</b></span></a>`
       : `<button type="button" class="ke-z ke-z--tipp" data-eigen="${i}"><span>${esc(e.label)}</span><span class="ke-z__w"><b>${esc(e.wert || "")}</b></span></button>`;
+    const fussLink = (href, text) => `<a href="${href}" target="_blank" rel="noopener">${text}</a>`;
     const { el, zu } = blatt(`
       ${eigene.length ? `<div class="ke-zeilen">${eigene.map(zeile).join("")}</div>` : ""}
-      <div class="ke-blatt__kz"><h2>Darstellung</h2><span>Version ${esc(cfg.version)}</span></div>
-      <div class="ke-zeilen" role="radiogroup" aria-label="Darstellung">${wahl.map(([k, l]) =>
-        `<button type="button" class="ke-z ke-z--klein" role="radio" aria-checked="${m === k}" data-modus="${k}"><span>${l}</span><span class="ke-box${m === k ? " ke-box--an" : ""}"></span></button>`).join("")}</div>
-      <div class="ke-groesse"><span class="ke-groesse__t">Oberflächengröße</span>
-        <div class="ke-umsch" role="group" aria-label="Oberflächengröße">${groesse.stufen.map(v =>
-          `<button type="button" aria-pressed="${v === groesse.get()}" data-groesse="${v}">${v} %</button>`).join("")}</div></div>
+      <div class="ke-zeilen">
+        <button type="button" class="ke-z ke-z--tipp" data-modus-zeile><span>Erscheinungsbild</span><span class="ke-z__w"><b data-modus-wert>${esc(modusText())}</b></span></button>
+        <button type="button" class="ke-z ke-z--tipp" data-groesse-zeile><span>Oberflächengröße</span><span class="ke-z__w"><b data-groesse-wert>${groesse.get()} %</b></span></button>
+      </div>
       ${apps.length > 1 ? `<div class="ke-blatt__kz"><h3>Alle KE-Apps</h3></div>
       <div class="ke-apps">${apps.map(([id, a]) => `<a href="${a.url}"${id === cfg.app ? ' aria-current="true"' : ""}>${icons.svg(id)}${esc(a.name)}</a>`).join("")}</div>` : ""}
       <div class="ke-zeilen">
-        <a class="ke-z ke-z--tipp" href="${IMPRESSUM}" target="_blank" rel="noopener"><span>Impressum</span><span class="ke-z__w"><b></b></span></a>
-        <a class="ke-z ke-z--tipp" href="${DATENSCHUTZ}" target="_blank" rel="noopener"><span>Datenschutz</span><span class="ke-z__w"><b></b></span></a>
-        <a class="ke-z ke-z--tipp" href="${NUTZUNG}" target="_blank" rel="noopener"><span>Nutzungsbedingungen</span><span class="ke-z__w"><b></b></span></a>
         <a class="ke-z ke-z--tipp" href="${rueckmeldungLink()}"><span>Rückmeldung</span><span class="ke-z__w"><b>${esc(KONTAKT)}</b></span></a>
-        <button type="button" class="ke-z ke-z--tipp" data-lizenzen><span>Lizenzen</span><span class="ke-z__w"><b></b></span></button>
       </div>
+      <div class="ke-fuss"><a class="ke-fuss__logo" href="${WEBSITE}" target="_blank" rel="noopener" aria-label="Kellerer Engineering – kellerer-engineering.de">${logo(true)}</a>
+      <p>${fussLink(IMPRESSUM, "Impressum")} · ${fussLink(DATENSCHUTZ, "Datenschutz")} · ${fussLink(NUTZUNG, "Nutzungsbedingungen")} · <button type="button" data-lizenzen>Lizenzen</button>${cfg.version ? `<span>Version ${esc(cfg.version)}</span>` : ""}</p></div>
       <button type="button" class="ke-knopf ke-knopf--zweit" data-zu>Schließen</button>`, { label: "Menü" });
-    el.querySelectorAll("[data-modus]").forEach(b => b.onclick = () => {
-      darstellung.set(b.dataset.modus);
-      el.querySelectorAll("[data-modus]").forEach(x => {
-        const an = x === b;
-        x.setAttribute("aria-checked", an);
-        x.querySelector(".ke-box").classList.toggle("ke-box--an", an);
-      });
+    el.querySelector("[data-modus-zeile]").onclick = () => auswahl("Erscheinungsbild", MODI, darstellung.get(), m => {
+      darstellung.set(m);
+      el.querySelector("[data-modus-wert]").textContent = modusText();
     });
-    el.querySelectorAll("[data-groesse]").forEach(b => b.onclick = () => {
-      groesse.set(Number(b.dataset.groesse));
-      el.querySelectorAll("[data-groesse]").forEach(x => x.setAttribute("aria-pressed", x === b));
+    el.querySelector("[data-groesse-zeile]").onclick = () => auswahl("Oberflächengröße", groesse.stufen.map(v => [String(v), `${v} %`]), String(groesse.get()), v => {
+      groesse.set(Number(v));
+      el.querySelector("[data-groesse-wert]").textContent = `${groesse.get()} %`;
     });
     el.querySelectorAll("[data-eigen]").forEach(b => b.onclick = () => { zu(); const f = eigene[+b.dataset.eigen].onClick; if (f) f(); });
     el.querySelector("[data-lizenzen]").onclick = () => { zu(); lizenzen(); };
