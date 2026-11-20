@@ -60,6 +60,22 @@
   darstellung.anwenden();
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", darstellung.anwenden);
 
+  // ---------- UI size 80–130 % (kit 1.6.0, 2026-11-20): kept per app, CSS zoom on the root ----------
+  // The kit sizes everything in px, so the whole page is zoomed; --ke-zoom lets CSS undo it where needed.
+  const GROESSE = "ke-groesse";
+  const STUFEN = [80, 90, 100, 115, 130];
+  const groesse = {
+    stufen: STUFEN,
+    get() { const v = Number(speicher.get(GROESSE)); return STUFEN.includes(v) ? v : 100; },
+    set(v) { speicher.set(GROESSE, String(v)); groesse.anwenden(); },
+    anwenden() {
+      const z = groesse.get() / 100;
+      html.style.zoom = z === 1 ? "" : String(z);
+      html.style.setProperty("--ke-zoom", String(z));
+    }
+  };
+  groesse.anwenden();
+
   // ---------- KE logo "Konstruktion" ----------
   function logo(klein) {
     const g = (c, d) => `<path class="${c}" d="${d}" pathLength="1"/>`;
@@ -153,6 +169,9 @@
       <div class="ke-blatt__kz"><h2>Darstellung</h2><span>Version ${esc(cfg.version)}</span></div>
       <div class="ke-zeilen" role="radiogroup" aria-label="Darstellung">${wahl.map(([k, l]) =>
         `<button type="button" class="ke-z ke-z--klein" role="radio" aria-checked="${m === k}" data-modus="${k}"><span>${l}</span><span class="ke-box${m === k ? " ke-box--an" : ""}"></span></button>`).join("")}</div>
+      <div class="ke-groesse"><span class="ke-groesse__t">Oberflächengröße</span>
+        <div class="ke-umsch" role="group" aria-label="Oberflächengröße">${groesse.stufen.map(v =>
+          `<button type="button" aria-pressed="${v === groesse.get()}" data-groesse="${v}">${v} %</button>`).join("")}</div></div>
       ${apps.length > 1 ? `<div class="ke-blatt__kz"><h3>Alle KE-Apps</h3></div>
       <div class="ke-apps">${apps.map(([id, a]) => `<a href="${a.url}"${id === cfg.app ? ' aria-current="true"' : ""}>${icons.svg(id)}${esc(a.name)}</a>`).join("")}</div>` : ""}
       <div class="ke-zeilen">
@@ -170,6 +189,10 @@
         x.setAttribute("aria-checked", an);
         x.querySelector(".ke-box").classList.toggle("ke-box--an", an);
       });
+    });
+    el.querySelectorAll("[data-groesse]").forEach(b => b.onclick = () => {
+      groesse.set(Number(b.dataset.groesse));
+      el.querySelectorAll("[data-groesse]").forEach(x => x.setAttribute("aria-pressed", x === b));
     });
     el.querySelectorAll("[data-eigen]").forEach(b => b.onclick = () => { zu(); const f = eigene[+b.dataset.eigen].onClick; if (f) f(); });
     el.querySelector("[data-lizenzen]").onclick = () => { zu(); lizenzen(); };
@@ -198,5 +221,5 @@
     if (c.startbild !== false) startbild(name);
   }
 
-  window.KE = { start, menue, blatt, toast, laden, logo, spielen, startbild, symbol, darstellung, esc };
+  window.KE = { start, menue, blatt, toast, laden, logo, spielen, startbild, symbol, darstellung, groesse, esc };
 })();

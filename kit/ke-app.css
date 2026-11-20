@@ -36,6 +36,7 @@
 }
 
 /* ---------- Base ---------- */
+html:has(.ke-app){background:var(--ke-bg)}   /* zoomed pages (UI size < 100 %) show no white edge */
 .ke-app,.ke-app *{box-sizing:border-box}
 .ke-app{margin:0;min-height:100vh;min-height:100dvh;background:var(--ke-bg);color:var(--ke-ink);font-family:var(--ke-sans);
   font-size:15px;line-height:1.5;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
@@ -135,6 +136,11 @@ select.ke-feld{width:auto;text-align:left}
 .ke-umsch button{background:none;border:0;padding:4px 0 10px;font-size:14.5px;color:var(--ke-mut);position:relative;cursor:pointer}
 .ke-umsch [aria-pressed="true"]{color:var(--ke-ink)}
 .ke-umsch [aria-pressed="true"]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--ke-ink)}
+/* UI size in the menu (kit 1.6.0): label above a text toggle 80–130 % */
+.ke-groesse{display:grid;gap:8px;padding:14px 0 6px}
+.ke-groesse__t{font-size:14px;color:var(--ke-ink)}
+.ke-groesse .ke-umsch{gap:18px;flex-wrap:wrap}
+.ke-groesse .ke-umsch button{min-height:40px;font-variant-numeric:tabular-nums}
 
 /* ---------- Results and large numbers ---------- */
 .ke-erg{display:grid;gap:2px}

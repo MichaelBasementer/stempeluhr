@@ -18,7 +18,7 @@
     asbestrechner: { name: "Asbestrechner", farbe: "#ffc24d", url: "https://asbestrechner.kellerer-engineering.de/", online: true },
     abfallcheck: { name: "AbfallCheck", farbe: "#7fdc9a", url: "https://abfallcheck.kellerer-engineering.de/", online: false },
     raumbuch: { name: "Raumbuch", farbe: "#67d4e8", url: "https://raumbuch.kellerer-engineering.de/", online: true },
-    probenbudget: { name: "Probenbudget", farbe: "#ff8f70", url: "https://probenbudget.kellerer-engineering.de/", online: false }
+    probenbudget: { name: "Probenbudget", farbe: "#ff8f70", url: "https://probenbudget.kellerer-engineering.de/", online: true }
   };
   function svg(id, groesse) {
     const a = APPS[id].farbe, g = groesse ? ` width="${groesse}" height="${groesse}"` : "";
