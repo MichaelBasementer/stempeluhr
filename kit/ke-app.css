@@ -146,6 +146,7 @@ select.ke-feld{width:auto;text-align:left}
 .ke-fuss a,.ke-fuss button{color:inherit;text-decoration:none;background:none;border:0;padding:0;font:inherit;cursor:pointer}
 .ke-fuss p a:hover,.ke-fuss p button:hover{color:var(--ke-ink);text-decoration:underline}
 .ke-fuss span{display:block}
+.ke-fuss p>a:first-child{display:block}
 
 /* ---------- Results and large numbers ---------- */
 .ke-erg{display:grid;gap:2px}
@@ -209,6 +210,10 @@ button.ke-kal__tag{cursor:pointer}
 /* ---------- Toast ---------- */
 .ke-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--ke-leiste-h) + 18px + env(safe-area-inset-bottom,0px));z-index:60;
   background:var(--ke-ink);color:var(--ke-bg);padding:10px 14px;font-size:14px;max-width:calc(100% - 36px)}
+/* Update bar (kit 1.8.0): stays until "Neu laden" is tapped; same place and colours as the toast */
+.ke-update{position:fixed;left:var(--ke-rand);right:var(--ke-rand);bottom:calc(var(--ke-leiste-h) + 18px + env(safe-area-inset-bottom,0px));z-index:59;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--ke-ink);color:var(--ke-bg);padding:8px 8px 8px 14px;font-size:14px}
+.ke-update button{background:none;color:inherit;border:1px solid currentColor;border-radius:2px;padding:7px 12px;font:inherit;font-weight:500;cursor:pointer}
 
 /* ---------- KE logo "Konstruktion" (start screen, loading) ---------- */
 .ke-logo{overflow:visible;fill:none}

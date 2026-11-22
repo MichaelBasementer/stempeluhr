@@ -191,9 +191,10 @@
       <div class="ke-apps">${apps.map(([id, a]) => `<a href="${a.url}"${id === cfg.app ? ' aria-current="true"' : ""}>${icons.svg(id)}${esc(a.name)}</a>`).join("")}</div>` : ""}
       <div class="ke-zeilen">
         <a class="ke-z ke-z--tipp" href="${rueckmeldungLink()}"><span>Rückmeldung</span><span class="ke-z__w"><b>${esc(KONTAKT)}</b></span></a>
+        <button type="button" class="ke-z ke-z--tipp" data-teilen><span>App teilen</span><span class="ke-z__w"><b>Link senden</b></span></button>
       </div>
       <div class="ke-fuss"><a class="ke-fuss__logo" href="${WEBSITE}" target="_blank" rel="noopener" aria-label="Kellerer Engineering – kellerer-engineering.de">${logo(true)}</a>
-      <p>${fussLink(IMPRESSUM, "Impressum")} · ${fussLink(DATENSCHUTZ, "Datenschutz")} · ${fussLink(NUTZUNG, "Nutzungsbedingungen")} · <button type="button" data-lizenzen>Lizenzen</button>${cfg.version ? `<span>Version ${esc(cfg.version)}</span>` : ""}</p></div>
+      <p>${fussLink(WEBSITE, "kellerer-engineering.de")}${fussLink(IMPRESSUM, "Impressum")} · ${fussLink(DATENSCHUTZ, "Datenschutz")} · ${fussLink(NUTZUNG, "Nutzungsbedingungen")} · <button type="button" data-lizenzen>Lizenzen</button>${cfg.version ? `<span>Version ${esc(cfg.version)}</span>` : ""}</p></div>
       <button type="button" class="ke-knopf ke-knopf--zweit" data-zu>Schließen</button>`, { label: "Menü" });
     el.querySelector("[data-modus-zeile]").onclick = () => auswahl("Erscheinungsbild", MODI, darstellung.get(), m => {
       darstellung.set(m);
@@ -204,8 +205,35 @@
       el.querySelector("[data-groesse-wert]").textContent = `${groesse.get()} %`;
     });
     el.querySelectorAll("[data-eigen]").forEach(b => b.onclick = () => { zu(); const f = eigene[+b.dataset.eigen].onClick; if (f) f(); });
+    el.querySelector("[data-teilen]").onclick = () => { zu(); teilen(); };
     el.querySelector("[data-lizenzen]").onclick = () => { zu(); lizenzen(); };
     el.querySelector("[data-zu]").onclick = zu;
+  }
+
+  // "App teilen" (kit 1.8.0, user 2026-11-22): the phone's share sheet with the app's public link; without one (e.g.
+  // Firefox on a PC, the Raumbuch Android WebView) the link is copied. The public URL, not location, so the native app
+  // shares the web address too.
+  function teilen() {
+    const a = window.KE_ICONS && window.KE_ICONS.APPS[cfg.app];
+    const url = a ? a.url : location.origin + location.pathname;
+    if (navigator.share) { navigator.share({ title: `KE ${a ? a.name : doc.title}`, url }).catch(() => {}); return; }
+    (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject())
+      .then(() => toast("Link kopiert"), () => toast(url, 6000));
+  }
+
+  // Update bar (kit 1.8.0, user 2026-11-22): the service workers take over at once (skipWaiting + claim), but the page
+  // keeps running the old code. Instead of reloading on its own (input could get lost) every app shows a bar and only
+  // reloads on a tap. No bar on the very first install (no controller yet).
+  function updateLeiste() {
+    if (!("serviceWorker" in navigator) || !navigator.serviceWorker.controller) return;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (doc.querySelector(".ke-update")) return;
+      const l = doc.createElement("div");
+      l.className = "ke-update"; l.setAttribute("role", "status");
+      l.innerHTML = `<span>Neue Version verfügbar</span><button type="button">Neu laden</button>`;
+      l.querySelector("button").onclick = () => location.reload();
+      doc.body.appendChild(l);
+    });
   }
 
   // ---------- Licences: third-party parts with their licence texts (shipped with the app) ----------
@@ -228,6 +256,7 @@
     });
     const name = c.name || (window.KE_ICONS && window.KE_ICONS.APPS[c.app] && window.KE_ICONS.APPS[c.app].name) || "";
     if (c.startbild !== false) startbild(name);
+    updateLeiste();
   }
 
   window.KE = { start, menue, blatt, toast, laden, logo, spielen, startbild, symbol, darstellung, groesse, esc };

@@ -747,12 +747,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && ca
 renderAll();
 
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+// a new version shows the kit's update bar (kit 1.8.0) instead of reloading on its own
 if ("serviceWorker" in navigator) {
-  // When a new version takes over, reload once so the phone shows it right away.
-  const hadController = !!navigator.serviceWorker.controller;
-  let reloaded = false;
-  navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (hadController && !reloaded && canRefresh()) { reloaded = true; location.reload(); }
-  });
   navigator.serviceWorker.register("sw.js").then(r => r.update()).catch(() => {});
 }
