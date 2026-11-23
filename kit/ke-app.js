@@ -133,7 +133,12 @@
       if (opts.onClose) opts.onClose();
     };
     const taste = e => { if (e.key === "Escape") zu(); };
-    s.addEventListener("click", e => { if (e.target === s) zu(); });
+    // Close on a click outside only if the press began outside too: a text selection that starts in a field and
+    // ends over the backdrop fires "click" on the backdrop (Raumbuch BSM-030). A programmatic click (back key)
+    // has no pointerdown and still closes.
+    let druckAussen = true;
+    s.addEventListener("pointerdown", e => { druckAussen = e.target === s; });
+    s.addEventListener("click", e => { const aussen = druckAussen; druckAussen = true; if (e.target === s && aussen) zu(); });
     doc.addEventListener("keydown", taste);
     // Focus the sheet itself: screen readers land in the dialog, and no button shows a focus ring on open.
     b.tabIndex = -1;
